@@ -160,12 +160,12 @@ void NotInverseMatrix(double x[])
 int main()
 {
     double X_Start[N] = {0.5, 0.5, 0.5};
-    double xNewtonWithoutInverse[N] = {0.5, 0.5, 0.5};
+    double X_start[N] = {0.5, 0.5, 0.5};
 
     InverseMatrix(X_Start);
     cout << "\n";
 
-    NotInverseMatrix(xNewtonWithoutInverse);
+    NotInverseMatrix(X_start);
 
     return 0;
 }
