@@ -1,0 +1,3 @@
+[submodule "sc_for_check/simplecomputer"]
+	path = sc_for_check/simplecomputer
+	url = https://git.csc.sibsutis.ru/ip316s14/simplecomputer
