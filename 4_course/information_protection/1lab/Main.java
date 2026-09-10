@@ -10,7 +10,7 @@ public class Main {
         System.out.println("Лабораторные работы №1–2 по криптографии (СибГУТИ)");
         while (true) {
             System.out.println("\n1 — fastPowerMod; 2 — fermatTest; 3 — extendedGCD");
-            System.out.println("4 — babyStepGiantStep; 5 — случайные параметры; 0 — выход");
+            System.out.println("4 — babyStepGiantStep; 0 — выход");
             int choice = (int) readLong("Выберите пункт: ", 0, 5);
             switch (choice) {
                 case 0: System.out.println("Работа завершена"); return;
@@ -18,7 +18,6 @@ public class Main {
                 case 2: runFermat(); break;
                 case 3: runExtendedGcd(); break;
                 case 4: runBsgs(); break;
-                case 5: randomMenu(); break;
                 default: throw new AssertionError();
             }
         }
@@ -55,31 +54,6 @@ public class Main {
         }
         long x = Lab2.babyStepGiantStep(a, y, p);
         System.out.println(x >= 0 ? "Найден x=" + x : "Решение не найдено");
-    }
-
-    private static void randomMenu() {
-        System.out.println("1 — случайные a,x,p; 2 — вероятно простое p; 3 — задача дискретного логарифма");
-        int kind = (int) readLong("Выберите генератор: ", 1, 3);
-        if (kind == 1) {
-            long a = Lab1.nextLong(RANDOM, LIMIT + 1);
-            long x = Lab1.nextLong(RANDOM, LIMIT + 1);
-            long p = 1 + Lab1.nextLong(RANDOM, LIMIT);
-            System.out.printf("Сгенерировано: a=%d, x=%d, p=%d%n", a, x, p);
-            Lab1.fastPowerMod(a, x, p);
-        } else if (kind == 2) {
-            int k = (int) readLong("Раундов k (1..100): ", 1, 100);
-            long p = generateProbablePrime(k);
-            System.out.printf("Сгенерировано вероятно простое p=%d%n", p);
-        } else {
-            int k = (int) readLong("Раундов k (1..100): ", 1, 100);
-            long p = generateProbablePrime(k, 1_000_000L);
-            long a = 2 + Lab1.nextLong(RANDOM, p - 2);
-            long expectedX = Lab1.nextLong(RANDOM, p);
-            long y = Lab1.powModQuiet(a, expectedX, p);
-            System.out.printf("Сгенерировано: p=%d, a=%d, скрытый x=%d, y=%d%n", p, a, expectedX, y);
-            long found = Lab2.babyStepGiantStep(a, y, p);
-            System.out.printf("Алгоритм вернул x=%d (он может отличаться при меньшем порядке a)%n", found);
-        }
     }
 
     private static long generateProbablePrime(int k) {
