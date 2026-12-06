@@ -1,0 +1,9 @@
+<component name="libraryTable">
+  <library name="GraphColoring">
+    <CLASSES>
+      <root url="jar://$PROJECT_DIR$/graph-coloring/GraphColoring.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>

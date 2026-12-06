@@ -5,13 +5,14 @@
 #ifdef _WIN32
 #include <windows.h>
 #endif
-#define MAX 60
+#define MAX 20
 
 typedef struct
 {
     long long num;
     long long den;
 } Fraction;
+
 Fraction T[MAX][MAX];
 int basis[MAX];
 int is_artificial[MAX];
@@ -211,7 +212,7 @@ void print_frac(Fraction f)
         printf("%lld/%lld", f.num, f.den);
 }
 
-void print_table(int rows)
+void print_table(int rows, int pivot_column)
 {
     printf("\n------------------------------------------------------------------\n");
     printf("б.п.\t|\t1\t");
@@ -219,7 +220,8 @@ void print_table(int rows)
     for (int j = 1; j <= total; j++)
         if (active_col[j])
             printf("x%d\t", j);
-
+    if (pivot_column != -1)
+        printf("С.О.");
     printf("\n");
 
     for (int i = 0; i < rows; i++)
@@ -242,6 +244,25 @@ void print_table(int rows)
                 printf("\t");
             }
         }
+
+        if (i < m && pivot_column != -1)
+        {
+            if (!is_zero(T[i][pivot_column]) && !is_neg(T[i][pivot_column]))
+            {
+                Fraction ratio = divf(T[i][0], T[i][pivot_column]);
+                print_frac(ratio);
+            }
+            else
+            {
+                printf("—");
+            }
+        }
+        else
+        {
+            if (i >= m)
+                printf(" ");
+        }
+
         printf("\n");
     }
 }
@@ -269,7 +290,6 @@ int pivot_col(int row)
     }
     return col;
 }
-
 int pivot_row(int col)
 {
     int row = -1;
@@ -313,7 +333,7 @@ void pivot(int row, int col, int rows)
         T[row][j] = divf(T[row][j], p);
     }
 
-    printf("\nОбнуление остальных строк:\n");
+    printf("\nПересчет элементов таблицы:\n");
     for (int i = 0; i < rows; i++)
     {
         if (i == row)
@@ -399,33 +419,7 @@ void remove_artificial()
         if (is_artificial[j])
             active_col[j] = 0;
 }
-int find_natural_basis(int row)
-{
-    for (int j = 1; j <= total; j++)
-    {
-        if (!active_col[j])
-            continue;
 
-        if (T[row][j].num == 1 && T[row][j].den == 1)
-        {
-            int ok = 1;
-
-            for (int i = 0; i < m; i++)
-            {
-                if (i != row && !is_zero(T[i][j]))
-                {
-                    ok = 0;
-                    break;
-                }
-            }
-
-            if (ok)
-                return j;
-        }
-    }
-
-    return -1;
-}
 int is_basic(int col)
 {
     for (int i = 0; i < m; i++)
@@ -443,7 +437,7 @@ int main()
     SetConsoleCP(CP_UTF8);
 #endif
 
-    FILE *f = fopen("input.txt", "r");
+    FILE *f = fopen("input4.txt", "r");
     if (!f)
     {
         printf("Ошибка: Файл input.txt не найден\n");
@@ -520,8 +514,8 @@ int main()
     printf("\nМетод искусственного базиса\n");
     while (1)
     {
-        print_table(m + 2);
         int col = pivot_col(m + 1);
+        print_table(m + 2, col);
         if (col == -1)
             break;
         int row = pivot_row(col);
@@ -541,6 +535,7 @@ int main()
             {
                 printf("x%d = ", basis[i]);
                 print_frac(T[i][0]);
+                printf("\n");
             }
         return 0;
     }
@@ -550,8 +545,8 @@ int main()
     printf("\nСимплекс-метод\n");
     while (1)
     {
-        print_table(m + 1);
         int col = pivot_col(m);
+        print_table(m + 1, col);
         if (col == -1)
             break;
         int row = pivot_row(col);
@@ -595,6 +590,8 @@ int main()
             print_frac(X1[i]);
             printf("\n");
         }
+        printf("Z max = ");
+        print_frac(T[m][0]);
     }
     else
     {
@@ -603,7 +600,7 @@ int main()
 
         int a_row = pivot_row(alt_col);
         pivot(a_row, alt_col, m + 1);
-        print_table(m + 1);
+        print_table(m + 1, -1);
 
         for (int i = 0; i < n; i++)
             X2[i] = make(0, 1);
@@ -615,28 +612,57 @@ int main()
         printf("X* = { ");
         for (int i = 0; i < n; i++)
         {
-            Fraction diff = sub(X2[i], X1[i]);
-            print_frac(X1[i]);
-            if (!is_zero(diff))
+
+            Fraction coef1 = X1[i];
+            Fraction coef2 = X2[i];
+
+            if (is_zero(coef1) && is_zero(coef2))
             {
-                if (diff.num > 0)
+                printf("0");
+            }
+
+            else if (!is_zero(coef1) && is_zero(coef2))
+            {
+                printf("");
+                print_frac(coef1);
+                printf(" - ");
+                print_frac(coef1);
+                printf("λ");
+            }
+
+            else if (is_zero(coef1) && !is_zero(coef2))
+            {
+                print_frac(coef2);
+                printf("λ");
+            }
+            else
+            {
+                printf("");
+                print_frac(coef1);
+                printf(" - ");
+                print_frac(coef1);
+                printf("λ");
+
+                if (coef2.num > 0)
                     printf(" + ");
                 else
                     printf(" - ");
-                Fraction abs_diff = diff;
-                if (abs_diff.num < 0)
-                    abs_diff.num *= -1;
-                print_frac(abs_diff);
+
+                Fraction abs_coef2 = coef2;
+                if (abs_coef2.num < 0)
+                    abs_coef2.num *= -1;
+
+                print_frac(abs_coef2);
                 printf("λ");
             }
+
             if (i < n - 1)
                 printf(";  ");
         }
         printf(" }\nгде λ ∈ [0, 1]\n");
+        printf("\nZ max = ");
+        print_frac(T[m][0]);
+
+        return 0;
     }
-
-    printf("\nZ max = ");
-    print_frac(T[m][0]);
-
-    return 0;
 }
